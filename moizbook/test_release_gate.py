@@ -61,7 +61,10 @@ class ReleaseGateTests(unittest.TestCase):
             load_manifest(path)
     def test_symlink(self):
         (self.root / "book.pdf").rename(self.root / "copy.pdf")
-        (self.root / "book.pdf").symlink_to(self.root / "copy.pdf")
+        try:
+            (self.root / "book.pdf").symlink_to(self.root / "copy.pdf")
+        except (NotImplementedError, OSError):
+            self.skipTest("Host does not allow symlinks")
         self.assertIn("Invalid file: book.pdf", validate(self.record, self.root))
     def test_bool_price_rejected(self):
         self.record["listing"]["price_cents"] = True
